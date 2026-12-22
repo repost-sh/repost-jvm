@@ -713,7 +713,20 @@ function createFixtureServer(options = {}) {
 
     if (action.action === "respondChunks" && action.complete === false) {
       markAttempt(context, "incomplete-response");
-      if (res.socket) res.socket.end();
+      if (res.socket && !res.destroyed) {
+        // Flush buffered headers and chunk bytes to the socket before closing
+        // without the chunked terminator (Node 24.22+ buffers chunked writes
+        // until flushed, so a synchronous socket.end() drops all bytes).
+        await new Promise((resolve) => {
+          const finish = () => resolve();
+          res.once("close", finish);
+          res.write(Buffer.alloc(0), () => {
+            res.off("close", finish);
+            resolve();
+          });
+        });
+        if (res.socket && !res.socket.destroyed) res.socket.end();
+      }
       return;
     }
     if (capture) {

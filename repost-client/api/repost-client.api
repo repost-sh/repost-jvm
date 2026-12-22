@@ -706,6 +706,9 @@ public interface sh.repost.client.RepostObserver {
 }
 
 public final class sh.repost.client.RepostRuntime implements java.lang.AutoCloseable {
+  public static int level();
+    descriptor: ()I
+
   public static sh.repost.client.RepostRuntime create();
     descriptor: ()Lsh/repost/client/RepostRuntime;
 
@@ -851,6 +854,9 @@ public final class sh.repost.client.SendOptions {
 
 public final class sh.repost.client.SendOptions$Builder {
   public sh.repost.client.SendOptions$Builder idempotencyKey(java.lang.String);
+    descriptor: (Ljava/lang/String;)Lsh/repost/client/SendOptions$Builder;
+
+  public sh.repost.client.SendOptions$Builder customerName(java.lang.String);
     descriptor: (Ljava/lang/String;)Lsh/repost/client/SendOptions$Builder;
 
   public sh.repost.client.SendOptions build();

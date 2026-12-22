@@ -251,6 +251,32 @@ final class RuntimeRetryContractTest {
     }
 
     @Test
+    void sendsTheCustomerNameVerbatimAfterTheCustomerId() {
+        MutableMonotonicClock clock = new MutableMonotonicClock();
+        ManualExecutor executor = new ManualExecutor();
+        ManualScheduler scheduler = new ManualScheduler();
+        ScriptedTransport transport = new ScriptedTransport(response(400));
+        RepostRuntime runtime = create(runtimeBuilder(clock, executor, scheduler, transport));
+        try {
+            SendOperation operation = sendWith(runtime, SendOptions.builder()
+                    .idempotencyKey("customer-name-key").customerName(" \u00c1cme \ud83d\ude00 ").build());
+            executor.runNext();
+            executor.runNext();
+            operationFailure(operation);
+
+            assertEquals(
+                    "{\"type\":\"contract.sent\",\"customerId\":\"cus_contract\","
+                            + "\"customerName\":\" \u00c1cme \ud83d\ude00 \","
+                            + "\"timestamp\":\"1970-01-01T00:00:00.000Z\",\"data\":{}}",
+                    new String(
+                            bytes(transport.requests.get(0).getBody()),
+                            java.nio.charset.StandardCharsets.UTF_8));
+        } finally {
+            runtime.close();
+        }
+    }
+
+    @Test
     void parsesAnIdentityMatchedSuccessfulResponseIntoSendResult() {
         MutableMonotonicClock clock = new MutableMonotonicClock();
         ManualExecutor executor = new ManualExecutor();
@@ -596,13 +622,16 @@ final class RuntimeRetryContractTest {
     }
 
     private static SendOperation send(RepostRuntime runtime, String idempotencyKey) {
+        return sendWith(runtime, idempotencyKey == null
+                ? SendOptions.defaults()
+                : SendOptions.builder().idempotencyKey(idempotencyKey).build());
+    }
+
+    private static SendOperation sendWith(RepostRuntime runtime, SendOptions options) {
         SchemaDescriptor schema = SchemaDescriptor.builder(2)
                 .addModel(ModelDescriptor.of("Payload", Collections.emptyList()))
                 .addEvent("events", "created", EventDescriptor.of("contract.sent", "Payload"))
                 .build();
-        SendOptions options = idempotencyKey == null
-                ? SendOptions.defaults()
-                : SendOptions.builder().idempotencyKey(idempotencyKey).build();
         return runtime.sendAsync(
                 schema,
                 schema.getWebhooks().get("events").get("created"),

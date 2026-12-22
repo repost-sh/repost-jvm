@@ -76,7 +76,7 @@ public final class Serializer {
             String modelId,
             RepostModel model,
             DefaultValueGenerators generators) {
-        return serialize(schema, modelId, null, null, model, generators, null);
+        return serialize(schema, modelId, null, null, null, model, generators, null);
     }
 
     /**
@@ -108,6 +108,7 @@ public final class Serializer {
                 modelId,
                 Objects.requireNonNull(eventType, "eventType"),
                 null,
+                null,
                 model,
                 generators,
                 now);
@@ -120,6 +121,7 @@ public final class Serializer {
      * @param modelId model descriptor ID
      * @param eventType event wire type
      * @param customerId customer identifier
+     * @param customerName customer display name, or null to omit the member
      * @param model generated model value
      * @param generators operation default generators
      * @return exact envelope bytes and canonical identity timestamp
@@ -129,6 +131,7 @@ public final class Serializer {
             String modelId,
             String eventType,
             String customerId,
+            @Nullable String customerName,
             RepostModel model,
             DefaultValueGenerators generators) {
         Objects.requireNonNull(schema, "schema");
@@ -144,6 +147,7 @@ public final class Serializer {
                 modelId,
                 Objects.requireNonNull(eventType, "eventType"),
                 Objects.requireNonNull(customerId, "customerId"),
+                customerName,
                 model,
                 generators,
                 operationNow);
@@ -180,6 +184,7 @@ public final class Serializer {
             String modelId,
             @Nullable String eventType,
             @Nullable String customerId,
+            @Nullable String customerName,
             RepostModel model,
             DefaultValueGenerators generators,
             @Nullable Instant operationNow) {
@@ -202,9 +207,12 @@ public final class Serializer {
             if (customerId != null && !JsonValueWriter.isScalarString(customerId)) {
                 context.sink.add(ValidationIssueCode.INVALID_UNICODE, "$.customerId");
             }
+            if (customerName != null && !JsonValueWriter.isScalarString(customerName)) {
+                context.sink.add(ValidationIssueCode.INVALID_UNICODE, "$.customerName");
+            }
             PlannedValue data = context.planModel(descriptor, model, "$", 0);
             root = eventType == null
-                    ? data : context.planEnvelope(eventType, customerId, data);
+                    ? data : context.planEnvelope(eventType, customerId, customerName, data);
         } catch (RepostConfigurationException exception) {
             throw exception;
         } catch (RuntimeException exception) {
@@ -672,27 +680,22 @@ public final class Serializer {
         private PlannedValue planEnvelope(
                 String eventType,
                 @Nullable String customerId,
+                @Nullable String customerName,
                 PlannedValue data) {
             size.add(2);
             PlannedValue type = stringValue(eventType, size);
             PlannedValue timestamp = stringValue(formatInstant(operationNow()), size);
-            Member[] members;
-            if (customerId == null) {
-                members = new Member[] {
-                    member("type", type, false),
-                    member("timestamp", timestamp, true),
-                    member("data", data, true)
-                };
-            } else {
-                PlannedValue customer = stringValue(customerId, size);
-                members = new Member[] {
-                    member("type", type, false),
-                    member("customerId", customer, true),
-                    member("timestamp", timestamp, true),
-                    member("data", data, true)
-                };
+            List<Member> members = new ArrayList<>(5);
+            members.add(member("type", type, false));
+            if (customerId != null) {
+                members.add(member("customerId", stringValue(customerId, size), true));
             }
-            return new ObjectValue(members);
+            if (customerName != null) {
+                members.add(member("customerName", stringValue(customerName, size), true));
+            }
+            members.add(member("timestamp", timestamp, true));
+            members.add(member("data", data, true));
+            return new ObjectValue(members.toArray(new Member[0]));
         }
 
         private Member member(String name, PlannedValue value, boolean comma) {

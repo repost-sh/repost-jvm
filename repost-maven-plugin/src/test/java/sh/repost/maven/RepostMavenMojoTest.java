@@ -257,7 +257,7 @@ final class RepostMavenMojoTest {
 
         mojo.execute();
 
-        assertEquals("0.11.3", requestedVersion.get());
+        assertEquals("0.12.0", requestedVersion.get());
         assertEquals("GENERATE", captured.get().getCheckMode());
     }
 

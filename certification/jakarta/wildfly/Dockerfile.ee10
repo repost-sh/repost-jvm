@@ -1,9 +1,9 @@
 FROM eclipse-temurin:21-jre@sha256:d7051a45dd955e4d5d1db4d3f4269fe13d1c6dff8cc6b7ef89fc8577b96c1982
 ARG WILDFLY_URL
-ARG WILDFLY_SHA1
+ARG WILDFLY_SHA256
 ARG WILDFLY_DIRECTORY
 ADD ${WILDFLY_URL} /tmp/wildfly.tar.gz
-RUN echo "${WILDFLY_SHA1}  /tmp/wildfly.tar.gz" | sha1sum -c - \
+RUN echo "${WILDFLY_SHA256}  /tmp/wildfly.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/wildfly.tar.gz -C /opt \
     && mv "/opt/${WILDFLY_DIRECTORY}" /opt/wildfly \
     && rm /tmp/wildfly.tar.gz

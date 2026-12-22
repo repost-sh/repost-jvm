@@ -50,6 +50,7 @@ import sh.repost.client.internal.UriValidator;
 
 /** One immutable, thread-safe, framework-neutral runtime. */
 public final class RepostRuntime implements AutoCloseable {
+    private static final int LEVEL = 1;
     private static final String DEFAULT_BASE_URI = "https://api.repost.sh";
     private static final String USER_AGENT = "repost-jvm/" + SdkVersion.VALUE;
     private static final DateTimeFormatter RETRY_AFTER_DATE = new DateTimeFormatterBuilder()
@@ -199,6 +200,18 @@ public final class RepostRuntime implements AutoCloseable {
             this.transport = configuredTransport;
             this.ownsTransport = false;
         }
+    }
+
+    /**
+     * Returns what this runtime offers a generated client beside the descriptors, as one number
+     * that only grows. A generated client that needs a level above it refuses this runtime at
+     * construction. Level 1: a send takes {@link SendOptions.Builder#customerName(String)}. The
+     * compiler raises it together with every runtime (see sdk/sdk-runtime-contract.md).
+     *
+     * @return runtime level
+     */
+    public static int level() {
+        return LEVEL;
     }
 
     /**
@@ -1019,6 +1032,7 @@ public final class RepostRuntime implements AutoCloseable {
                     event.getModelId(),
                     event.getType(),
                     customerId,
+                    sendOptions.getCustomerName(),
                     model,
                     defaultValueGenerators);
         } catch (RepostException exception) {

@@ -4,12 +4,14 @@ import java.util.Objects;
 
 /** Immutable per-send options. */
 public final class SendOptions {
-    private static final SendOptions DEFAULTS = new SendOptions(null);
+    private static final SendOptions DEFAULTS = new SendOptions(null, null);
 
     private final String idempotencyKey;
+    private final String customerName;
 
-    private SendOptions(String idempotencyKey) {
+    private SendOptions(String idempotencyKey, String customerName) {
         this.idempotencyKey = idempotencyKey == null ? null : validateIdempotencyKey(idempotencyKey);
+        this.customerName = customerName;
     }
 
     /**
@@ -32,6 +34,10 @@ public final class SendOptions {
 
     String getIdempotencyKey() {
         return idempotencyKey;
+    }
+
+    String getCustomerName() {
+        return customerName;
     }
 
     @Override
@@ -57,6 +63,7 @@ public final class SendOptions {
     /** Builder for per-send options. */
     public static final class Builder {
         private String idempotencyKey;
+        private String customerName;
 
         private Builder() { }
 
@@ -72,12 +79,26 @@ public final class SendOptions {
         }
 
         /**
+         * Names the customer: the value is sent verbatim as the body's
+         * {@code customerName}, so the publish API creates a new customer with
+         * it and renames an existing one whose stored name differs. Without it
+         * the member is omitted and the stored name is left as it is.
+         *
+         * @param value the customer's display name
+         * @return this builder
+         */
+        public Builder customerName(String value) {
+            this.customerName = Objects.requireNonNull(value, "value");
+            return this;
+        }
+
+        /**
          * Returns validated immutable options.
          *
          * @return validated immutable options
          */
         public SendOptions build() {
-            return new SendOptions(idempotencyKey);
+            return new SendOptions(idempotencyKey, customerName);
         }
     }
 }

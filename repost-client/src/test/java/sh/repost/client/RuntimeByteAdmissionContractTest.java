@@ -171,6 +171,7 @@ final class RuntimeByteAdmissionContractTest {
                 event(schema).getModelId(),
                 event(schema).getType(),
                 "customer_1",
+                null,
                 model,
                 GENERATORS).getBytes().length;
         try {
