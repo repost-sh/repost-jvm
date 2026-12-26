@@ -1,5 +1,32 @@
 # @repost/sdk-jvm
 
+## 1.4.0
+
+### Minor Changes
+
+- [#760](https://github.com/repost-sh/monorepo/pull/760) [`352f81e`](https://github.com/repost-sh/monorepo/commit/352f81efccdd772f48d1d18b9fc1f956dc450375) Thanks [@schulzfel](https://github.com/schulzfel)! - A sample payload lists its fields in the order the `.repost` schema declares them. Each object in an event type's JSON Schema now carries that order, as `x-propertyOrder`: the wire names of its properties, nested objects and list items included.
+
+  ```json
+  {
+    "type": "object",
+    "properties": {
+      "amount": { "type": "string" },
+      "status": { "type": "string" }
+    },
+    "x-propertyOrder": ["amount", "status"],
+    "required": ["amount", "status"]
+  }
+  ```
+
+  The samples and the field lists in the event docs, the customer portal and the dashboard follow it. They followed the order in which the schema was stored, shorter names first.
+
+  **Upgrading needs one migration.** Every event type's JSON Schema gains the list, so until you record it, `repost schema migrate status` reports unmigrated changes and `repost schema migrate deploy` stops on them. Run `repost schema migrate dev --name property_order` with this CLI, commit the migration and the regenerated clients, then deploy. CI that installs the latest CLI needs that commit first.
+  - **No version changes.** The migration is `(metadata only)`, and the deploy plan does not call it breaking. Samples follow the declared order once it is deployed.
+  - **Reordering fields.** Moving a field within a model changed nothing that `migrate dev` recorded. From now on it is a metadata-only migration.
+  - **Generated clients.** Regenerate once: the `schemas.json` in a client gains the lists. The Gradle and Maven plugins of this release use the same schema engine, and `Repost.Client.MSBuild` packs it.
+  - **`import svix`.** The latest version of each event type in the initial migration carries the lists. A schema in the export that has an `x-propertyOrder` is imported in that order, so a `schemas.json` that Repost wrote keeps its order; a list that does not name every property of its object once fails the import.
+  - **Validators.** `x-propertyOrder` says nothing about which payloads are valid. A validator that refuses keywords it does not know has to be told of it: for Ajv in strict mode, `ajv.addKeyword("x-propertyOrder")`.
+
 ## 1.3.0
 
 ### Minor Changes
