@@ -10,7 +10,7 @@ eol_review_due_on = "2026-08-13"
 
 [family]
 group = "sh.repost"
-engine_version = "0.12.0"
+engine_version = "0.13.0"
 
 [java]
 support_status = "planned"

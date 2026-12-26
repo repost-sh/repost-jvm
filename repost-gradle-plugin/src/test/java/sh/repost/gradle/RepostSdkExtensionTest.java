@@ -51,7 +51,7 @@ final class RepostSdkExtensionTest {
         RepostSdkExtension extension = project.getExtensions().getByType(RepostSdkExtension.class);
         assertEquals(RepostSchemaMode.GENERATE, extension.getSchemaMode().get());
         assertEquals(RepostIntegration.AUTO, extension.getIntegration().get());
-        assertEquals("0.12.0", extension.getEngineVersion().get());
+        assertEquals("0.13.0", extension.getEngineVersion().get());
         assertEquals(Duration.ofMinutes(5), extension.getExecutionTimeout().get());
         assertEquals(project.file("repost/schema.repost"), extension.getSchemaFile().getAsFile().get());
         assertTrue(extension.getEnvironmentInputs().get().isEmpty());
@@ -183,12 +183,12 @@ final class RepostSdkExtensionTest {
         }
         assertEquals(
             Set.of(
-                "sh.repost:repost-schema-engine:0.12.0:" +
+                "sh.repost:repost-schema-engine:0.13.0:" +
                     sh.repost.buildplugin.internal.NativeEngineArtifacts.classifier(
                         System.getProperty("os.name"), System.getProperty("os.arch")
                     ) + "@zip",
-                "sh.repost:repost-schema-engine:0.12.0:checksums@json",
-                "sh.repost:repost-schema-engine:0.12.0:checksums@sig"
+                "sh.repost:repost-schema-engine:0.13.0:checksums@json",
+                "sh.repost:repost-schema-engine:0.13.0:checksums@sig"
             ),
             coordinates
         );

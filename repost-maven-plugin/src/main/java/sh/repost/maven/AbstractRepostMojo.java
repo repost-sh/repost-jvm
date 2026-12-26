@@ -50,7 +50,7 @@ abstract class AbstractRepostMojo extends AbstractMojo {
     @Parameter(property = "repost.environmentInputs")
     private Map<String, String> environmentInputs;
 
-    @Parameter(property = "repost.engineVersion", defaultValue = "0.12.0")
+    @Parameter(property = "repost.engineVersion", defaultValue = "0.13.0")
     private String engineVersion;
 
     @Parameter(property = "repost.executionTimeout", defaultValue = "PT5M")
@@ -291,7 +291,7 @@ abstract class AbstractRepostMojo extends AbstractMojo {
 
         Path executable = engineExecutable;
         if (executable == null) {
-            executable = resolveEngine(engineVersion == null ? "0.12.0" : engineVersion);
+            executable = resolveEngine(engineVersion == null ? "0.13.0" : engineVersion);
         }
         Map<String, String> environment = environmentInputs == null
             ? Collections.emptyMap()
@@ -308,7 +308,7 @@ abstract class AbstractRepostMojo extends AbstractMojo {
         return new BuildPluginEngine.Request(
             executable,
             SdkVersion.VALUE,
-            engineVersion == null ? "0.12.0" : engineVersion,
+            engineVersion == null ? "0.13.0" : engineVersion,
             GenerationProtocolV1.RUNTIME_VERSION,
             canonicalSchema.toString(),
             requests,
